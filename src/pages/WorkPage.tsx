@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ImageLightbox } from '@/components/ImageLightbox'
 import { WorkComments } from '@/components/WorkComments'
 import { WorkTitleRatingStars } from '@/components/WorkStarRating'
 import { usePlayer } from '@/context/PlayerContext'
@@ -32,6 +33,7 @@ import { buildAudiobookJsonLd } from '@/lib/jsonLd'
 import { DEFAULT_META_DESCRIPTION, SITE_NAME } from '@/lib/siteConstants'
 import { absoluteUrl } from '@/lib/siteUrl'
 import { trimMetaDescription } from '@/lib/seoText'
+import { useHistoryOverlay } from '@/lib/useHistoryOverlay'
 
 export function WorkPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -44,6 +46,7 @@ export function WorkPage() {
   const [ratingStat, setRatingStat] = useState<WorkRatingStat | null>(null)
   const [myRating, setMyRating] = useState<number | null>(null)
   const [ratingBusy, setRatingBusy] = useState(false)
+  const coverLightbox = useHistoryOverlay('cover')
 
   useEffect(() => {
     if (!slug) return
@@ -299,7 +302,12 @@ export function WorkPage() {
         <>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-start">
             <aside className="min-w-0 lg:sticky lg:top-24">
-              <div className="border-border/60 overflow-hidden rounded-xl border">
+              <button
+                type="button"
+                onClick={coverLightbox.openOverlay}
+                className="border-border/60 focus-visible:ring-ring block w-full overflow-hidden rounded-xl border text-left transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:outline-none"
+                aria-label={`Förstora omslag: ${work.title_sv}`}
+              >
                 <img
                   src={work.coverUrl}
                   alt={`Omslag: ${work.title_sv}`}
@@ -307,7 +315,13 @@ export function WorkPage() {
                   loading="eager"
                   decoding="async"
                 />
-              </div>
+              </button>
+              <ImageLightbox
+                src={work.coverUrl}
+                alt={`Omslag: ${work.title_sv}`}
+                open={coverLightbox.open}
+                onOpenChange={coverLightbox.onOpenChange}
+              />
             </aside>
             <div className="min-w-0 space-y-8">{infoColumn}</div>
           </div>

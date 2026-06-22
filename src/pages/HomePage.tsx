@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
 import { Link } from 'react-router-dom'
-import { BookOpen, Play } from 'lucide-react'
+import { BookOpen, Play, ZoomIn } from 'lucide-react'
+import { ImageLightbox } from '@/components/ImageLightbox'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -17,6 +18,7 @@ import { buildWebSiteJsonLd } from '@/lib/jsonLd'
 import { DEFAULT_META_DESCRIPTION, SITE_NAME } from '@/lib/siteConstants'
 import { absoluteUrl } from '@/lib/siteUrl'
 import { trimMetaDescription } from '@/lib/seoText'
+import { useHistoryOverlay } from '@/lib/useHistoryOverlay'
 
 export function HomePage() {
   const [works, setWorks] = useState<WorkListItem[]>([])
@@ -25,6 +27,12 @@ export function HomePage() {
   const [loading, setLoading] = useState(true)
   const [err, setErr] = useState<string | null>(null)
   const { playWork } = usePlayer()
+  const coverLightbox = useHistoryOverlay('cover')
+  const [coverPreview, setCoverPreview] = useState<{ src: string; alt: string } | null>(null)
+
+  useEffect(() => {
+    if (!coverLightbox.open) setCoverPreview(null)
+  }, [coverLightbox.open])
 
   useEffect(() => {
     let cancelled = false
@@ -65,6 +73,11 @@ export function HomePage() {
   async function handleListen(workSlug: string) {
     const detail = await fetchWork(workSlug)
     playWork(detail.work.slug, detail.work.title_sv, detail.tracks, 0, 0)
+  }
+
+  function openCoverPreview(src: string, title: string) {
+    setCoverPreview({ src, alt: title })
+    coverLightbox.openOverlay()
   }
 
   const siteUrl = absoluteUrl('/')
@@ -162,6 +175,20 @@ export function HomePage() {
                       decoding="async"
                     />
                   </Link>
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="secondary"
+                    className="absolute top-3 right-3 z-20 bg-background/80 backdrop-blur-sm"
+                    aria-label={`Förstora omslag: ${w.title_sv}`}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      openCoverPreview(w.coverUrl!, w.title_sv)
+                    }}
+                  >
+                    <ZoomIn className="size-4" />
+                  </Button>
                   <div className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-background/78 via-background/30 to-transparent px-4 pb-12 pt-5 text-center">
                     <CardTitle className="font-serif text-[1.4375rem] leading-snug sm:text-[1.5625rem] [text-shadow:0_1px_3px_rgba(0,0,0,0.88),0_2px_10px_rgba(0,0,0,0.45)]">
                       {w.title_sv}
@@ -232,6 +259,15 @@ export function HomePage() {
           ))}
         </div>
       )}
+
+      {coverPreview ? (
+        <ImageLightbox
+          src={coverPreview.src}
+          alt={`Omslag: ${coverPreview.alt}`}
+          open={coverLightbox.open}
+          onOpenChange={coverLightbox.onOpenChange}
+        />
+      ) : null}
     </div>
   )
 }
