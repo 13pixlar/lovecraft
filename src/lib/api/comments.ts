@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabaseClient'
+import { TABLES } from '@/lib/supabaseTables'
 
 export type WorkComment = {
   id: string
@@ -10,7 +11,7 @@ export type WorkComment = {
 
 export async function fetchCommentsForWork(workSlug: string): Promise<WorkComment[]> {
   const { data, error } = await supabase
-    .from('lovecraft_work_comments')
+    .from(TABLES.workComments)
     .select('id, work_slug, author_display_name, body, created_at')
     .eq('work_slug', workSlug)
     .order('created_at', { ascending: true })
@@ -26,7 +27,7 @@ export async function createWorkComment(params: {
   body: string
 }): Promise<WorkComment> {
   const { data, error } = await supabase
-    .from('lovecraft_work_comments')
+    .from(TABLES.workComments)
     .insert({
       work_slug: params.workSlug,
       client_id: params.clientId,

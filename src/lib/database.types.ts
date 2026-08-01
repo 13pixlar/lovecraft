@@ -7,59 +7,34 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '14.15'
+  }
   public: {
     Tables: {
-      lovecraft_works: {
-        Row: {
-          slug: string
-          title_sv: string
-          original_title_en: string | null
-          description_sv: string
-          sort_order: number
-          cover_filename: string | null
-          created_at: string
-        }
-        Insert: {
-          slug: string
-          title_sv: string
-          original_title_en?: string | null
-          description_sv: string
-          sort_order: number
-          cover_filename?: string | null
-          created_at?: string
-        }
-        Update: {
-          slug?: string
-          title_sv?: string
-          original_title_en?: string | null
-          description_sv?: string
-          sort_order?: number
-          cover_filename?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
       lovecraft_tracks: {
         Row: {
-          id: number
-          work_slug: string
-          sort_order: number
           filename: string
+          id: number
+          sort_order: number
           title_sv: string
+          work_slug: string
         }
         Insert: {
-          id?: never
-          work_slug: string
-          sort_order: number
           filename: string
+          id?: never
+          sort_order: number
           title_sv: string
+          work_slug: string
         }
         Update: {
-          id?: never
-          work_slug?: string
-          sort_order?: number
           filename?: string
+          id?: never
+          sort_order?: number
           title_sv?: string
+          work_slug?: string
         }
         Relationships: [
           {
@@ -71,57 +46,103 @@ export type Database = {
           },
         ]
       }
-      lovecraft_work_ratings: {
-        Row: {
-          id: number
-          work_slug: string
-          client_id: string
-          rating: number
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: never
-          work_slug: string
-          client_id: string
-          rating: number
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: never
-          work_slug?: string
-          client_id?: string
-          rating?: number
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       lovecraft_work_comments: {
         Row: {
+          author_display_name: string
+          body: string
+          client_id: string
+          created_at: string
           id: string
           work_slug: string
-          client_id: string
-          author_display_name: string
-          body: string
-          created_at: string
         }
         Insert: {
-          id?: string
-          work_slug: string
-          client_id: string
           author_display_name: string
           body: string
+          client_id: string
           created_at?: string
+          id?: string
+          work_slug: string
         }
         Update: {
-          id?: string
-          work_slug?: string
-          client_id?: string
           author_display_name?: string
           body?: string
+          client_id?: string
           created_at?: string
+          id?: string
+          work_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'lovecraft_work_comments_work_slug_fkey'
+            columns: ['work_slug']
+            isOneToOne: false
+            referencedRelation: 'lovecraft_works'
+            referencedColumns: ['slug']
+          },
+        ]
+      }
+      lovecraft_work_ratings: {
+        Row: {
+          client_id: string
+          created_at: string
+          id: number
+          rating: number
+          updated_at: string
+          work_slug: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          id?: never
+          rating: number
+          updated_at?: string
+          work_slug: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          id?: never
+          rating?: number
+          updated_at?: string
+          work_slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'lovecraft_work_ratings_work_slug_fkey'
+            columns: ['work_slug']
+            isOneToOne: false
+            referencedRelation: 'lovecraft_works'
+            referencedColumns: ['slug']
+          },
+        ]
+      }
+      lovecraft_works: {
+        Row: {
+          cover_filename: string | null
+          created_at: string
+          description_sv: string
+          original_title_en: string | null
+          slug: string
+          sort_order: number
+          title_sv: string
+        }
+        Insert: {
+          cover_filename?: string | null
+          created_at?: string
+          description_sv: string
+          original_title_en?: string | null
+          slug: string
+          sort_order: number
+          title_sv: string
+        }
+        Update: {
+          cover_filename?: string | null
+          created_at?: string
+          description_sv?: string
+          original_title_en?: string | null
+          slug?: string
+          sort_order?: number
+          title_sv?: string
         }
         Relationships: []
       }
@@ -129,15 +150,29 @@ export type Database = {
     Views: {
       lovecraft_work_rating_stats: {
         Row: {
-          work_slug: string | null
           avg_rating: number | null
           rating_count: number | null
+          work_slug: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: 'lovecraft_work_ratings_work_slug_fkey'
+            columns: ['work_slug']
+            isOneToOne: false
+            referencedRelation: 'lovecraft_works'
+            referencedColumns: ['slug']
+          },
+        ]
       }
     }
-    Functions: Record<string, never>
-    Enums: Record<string, never>
-    CompositeTypes: Record<string, never>
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
 }

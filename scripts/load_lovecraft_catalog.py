@@ -24,6 +24,11 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "server" / "catalog.json"
 COVERS_PATH = ROOT / "server" / "covers-map.json"
 
+TABLES = {
+    "works": "lovecraft_works",
+    "tracks": "lovecraft_tracks",
+}
+
 
 def _request(
     url: str,
@@ -108,7 +113,7 @@ def main() -> int:
     _request(
         base,
         key,
-        "/rest/v1/lovecraft_tracks?filename=not.is.null",
+        f"/rest/v1/{TABLES['tracks']}?filename=not.is.null",
         "DELETE",
         extra_headers={"Prefer": "count=exact"},
     )
@@ -118,7 +123,7 @@ def main() -> int:
         _request(
             base,
             key,
-            "/rest/v1/lovecraft_works?on_conflict=slug",
+            f"/rest/v1/{TABLES['works']}?on_conflict=slug",
             "POST",
             body=payload,
             extra_headers={
@@ -128,10 +133,10 @@ def main() -> int:
 
     if track_rows:
         payload = json.dumps(track_rows, ensure_ascii=False).encode("utf-8")
-        _request(base, key, "/rest/v1/lovecraft_tracks", "POST", payload)
+        _request(base, key, f"/rest/v1/{TABLES['tracks']}", "POST", payload)
 
     print(
-        f"Loaded {len(work_rows)} lovecraft_works, {len(track_rows)} lovecraft_tracks"
+        f"Loaded {len(work_rows)} {TABLES['works']}, {len(track_rows)} {TABLES['tracks']}"
     )
     return 0
 

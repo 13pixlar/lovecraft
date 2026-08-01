@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabaseClient'
+import { TABLES } from '@/lib/supabaseTables'
 
 export type WorkRatingStat = {
   work_slug: string
@@ -8,7 +9,7 @@ export type WorkRatingStat = {
 
 export async function fetchWorkRatingStats(): Promise<Map<string, WorkRatingStat>> {
   const { data, error } = await supabase
-    .from('lovecraft_work_rating_stats')
+    .from(TABLES.workRatingStats)
     .select('work_slug, avg_rating, rating_count')
 
   if (error) throw error
@@ -35,7 +36,7 @@ export async function upsertWorkRating(
   if (rating < 1 || rating > 5 || !Number.isInteger(rating)) {
     throw new Error('Betyg måste vara 1–5')
   }
-  const { error } = await supabase.from('lovecraft_work_ratings').upsert(
+  const { error } = await supabase.from(TABLES.workRatings).upsert(
     {
       work_slug: workSlug,
       client_id: clientId,
@@ -51,7 +52,7 @@ export async function fetchMyWorkRating(
   clientId: string,
 ): Promise<number | null> {
   const { data, error } = await supabase
-    .from('lovecraft_work_ratings')
+    .from(TABLES.workRatings)
     .select('rating')
     .eq('work_slug', workSlug)
     .eq('client_id', clientId)
@@ -67,7 +68,7 @@ export async function fetchRatingStatForWork(
   workSlug: string,
 ): Promise<WorkRatingStat | null> {
   const { data, error } = await supabase
-    .from('lovecraft_work_rating_stats')
+    .from(TABLES.workRatingStats)
     .select('work_slug, avg_rating, rating_count')
     .eq('work_slug', workSlug)
     .maybeSingle()

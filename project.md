@@ -8,7 +8,7 @@ Detta dokument är avsett som ingång för utvecklare/agenter som ska arbeta i r
 
 - **Frontend:** **Vite + React** (`src/`). Ingen separat Node-backend för produktion.
 - **`/books` i utveckling:** [`vite-plugin-books.ts`](vite-plugin-books.ts) serverar katalogen `books/` via Vite (**dev** + **`vite preview`**) med **HTTP Range** för MP3 (seek i spelaren).
-- **Data:** [Supabase](https://supabase.com/) (PostgREST) — tabeller med prefix **`lovecraft_*`** (katalog, betyg, kommentarer). Klienten anropar Supabase direkt från webbläsaren (`@supabase/supabase-js`).
+- **Data:** [Supabase](https://supabase.com/) shared project **`audio`** (ref `zcqoxogitimzsudnspgk`) — tabeller med prefix **`lovecraft_*`** (katalog, betyg, kommentarer). Se [`database.md`](database.md). Klienten anropar Supabase direkt från webbläsaren (`@supabase/supabase-js`).
 - **Källfiler för seed:** [`server/catalog.json`](server/catalog.json) + [`server/covers-map.json`](server/covers-map.json) → [`scripts/load_lovecraft_catalog.py`](scripts/load_lovecraft_catalog.py) (kräver `SUPABASE_URL` + **service role** i miljön).
 - **Personliga data:** localStorage (återuppta lyssning, bokmärken, cachade spårlängder).
 
@@ -22,8 +22,8 @@ Produktion:   Nginx → dist/ + /books/   (ingen Node-process för appen)
 
 | Variabel | Var |
 |----------|-----|
-| `VITE_SUPABASE_URL` | Projektets API-URL, t.ex. `https://<ref>.supabase.co` |
-| `VITE_SUPABASE_ANON_KEY` | Publishable/anon-nyckel (Dashboard → Settings → API) |
+| `VITE_SUPABASE_URL` | Shared project API URL: `https://zcqoxogitimzsudnspgk.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | Publishable/anon-nyckel (Dashboard → Settings → API eller MCP `get_publishable_keys`) |
 | `VITE_SITE_URL` | **Valfri men rekommenderad i produktion:** kanonisk publik bas-URL utan avslutande snedstreck, t.ex. `https://www.example.com`. Används för sitemap, Open Graph, kanoniska länkar och strukturerad data. Utan värde används webbläsarens origin (bra lokalt). |
 
 - **Lokalt:** kopiera [`.env.example`](.env.example) till **`.env.local`** och fyll i värden. `*.local` är gitignorerat.
@@ -63,6 +63,7 @@ Se [`deploy/nginx-lovecraft.conf.example`](deploy/nginx-lovecraft.conf.example).
 | Sökväg | Roll |
 |--------|------|
 | [`src/`](src/) | React-app, router (`/`, `/verk/:slug`, `/bokmarken`) |
+| [`src/lib/supabaseTables.ts`](src/lib/supabaseTables.ts) | Prefixed table constants (`lovecraft_*`) |
 | [`src/lib/supabaseClient.ts`](src/lib/supabaseClient.ts) | `createClient` + env |
 | [`src/lib/api/catalog.ts`](src/lib/api/catalog.ts) | Hämtar verk/spår från Supabase |
 | [`src/lib/api/ratings.ts`](src/lib/api/ratings.ts), [`comments.ts`](src/lib/api/comments.ts) | Betyg och kommentarer |
@@ -70,6 +71,7 @@ Se [`deploy/nginx-lovecraft.conf.example`](deploy/nginx-lovecraft.conf.example).
 | [`vite-plugin-books.ts`](vite-plugin-books.ts) | Dev/preview: `/books` |
 | [`server/catalog.json`](server/catalog.json), [`server/covers-map.json`](server/covers-map.json) | Seed-källor (inte en runtime-server) |
 | [`books/`](books/) | MP3 + omslag på disk |
+| [`database.md`](database.md) | Shared Supabase project, prefix, migration |
 | [`supabase/migrations/`](supabase/migrations/) | SQL-migrationer |
 | [`deploy/nginx-lovecraft.conf.example`](deploy/nginx-lovecraft.conf.example) | Nginx-exempel |
 

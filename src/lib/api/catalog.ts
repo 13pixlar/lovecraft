@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabaseClient'
 import type { Database } from '@/lib/database.types'
+import { TABLES } from '@/lib/supabaseTables'
 import type { WorkDetailResponse, WorkListItem } from '@/lib/types'
 
 type LovecraftWorkListRow = Pick<
@@ -24,7 +25,7 @@ function coverUrlFromFilename(coverFilename: string | null): string | null {
 
 export async function fetchWorksFromSupabase(): Promise<{ works: WorkListItem[] }> {
   const { data: works, error: wErr } = await supabase
-    .from('lovecraft_works')
+    .from(TABLES.works)
     .select('slug, title_sv, description_sv, original_title_en, sort_order, cover_filename')
     .order('sort_order', { ascending: true })
 
@@ -34,7 +35,7 @@ export async function fetchWorksFromSupabase(): Promise<{ works: WorkListItem[] 
   const rows = works as LovecraftWorkListRow[]
   const slugs = rows.map((w) => w.slug)
   const { data: tracks, error: tErr } = await supabase
-    .from('lovecraft_tracks')
+    .from(TABLES.tracks)
     .select('work_slug')
     .in('work_slug', slugs)
 
@@ -62,7 +63,7 @@ export async function fetchWorksFromSupabase(): Promise<{ works: WorkListItem[] 
 
 export async function fetchWorkDetailFromSupabase(slug: string): Promise<WorkDetailResponse> {
   const { data: work, error: wErr } = await supabase
-    .from('lovecraft_works')
+    .from(TABLES.works)
     .select('slug, title_sv, description_sv, original_title_en, sort_order, cover_filename')
     .eq('slug', slug)
     .maybeSingle()
@@ -71,7 +72,7 @@ export async function fetchWorkDetailFromSupabase(slug: string): Promise<WorkDet
   if (!work) throw new Error('Verk hittades inte')
 
   const { data: trackRows, error: tErr } = await supabase
-    .from('lovecraft_tracks')
+    .from(TABLES.tracks)
     .select('filename, title_sv, sort_order')
     .eq('work_slug', slug)
     .order('sort_order', { ascending: true })
